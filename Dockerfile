@@ -18,14 +18,18 @@ FROM alpine:3.22
 
 WORKDIR /app
 
-RUN apk add --no-cache ca-certificates tzdata
-
-RUN addgroup -S appgroup && adduser -S appuser -G appgroup
+RUN apk add --no-cache ca-certificates tzdata \
+    && addgroup -S appgroup \
+    && adduser -S appuser -G appgroup \
+    && mkdir -p /app/data \
+    && chown -R appuser:appgroup /app
 
 COPY --from=builder /out/server /app/server
 
 ENV TZ=Asia/Jakarta
 ENV PORT=8080
+# Contoh jika aplikasi membaca path DB dari env var (sesuaikan nama variabelnya)
+ENV DB_PATH=/app/data/app.db
 
 USER appuser
 
